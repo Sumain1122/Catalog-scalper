@@ -1,4 +1,4 @@
-subcategory,total_products,average_price,min_price,max_price,missing_descriptions,duplicates_removed
-Home,3,570.21,399.99,899.99,0,1
-Computers,3,709.09,251.99,1337.28,0,1
-Phones,2,462.49,24.99,899.99,0,1
+subcategory,total_products,avg_price,min_price,max_price,missing_descriptions,duplicates_removed
+Laptops,117,909.3938461538462,295.99,1799.0,0,0
+Tablets,21,232.03761904761905,69.99,603.99,0,0
+Touch,9,400.65666666666664,24.99,899.99,0,0
