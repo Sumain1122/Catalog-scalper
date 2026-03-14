@@ -6,38 +6,37 @@ BASE_URL = "https://webscraper.io"
 START_URL = "https://webscraper.io/test-sites/e-commerce/static"
 
 
-def discover_categories():
+def discover_subcategories():
     """
-    Discover categories and subcategories
+    Discover all subcategory links from sidebar
     """
     html = safe_request(START_URL)
-
     soup = BeautifulSoup(html, "html.parser")
 
-    categories = []
+    subcategories = []
 
-    category_links = soup.select(".sidebar-nav li a")
+    # Only get the inner links (actual product listing pages)
+    links = soup.select(".sidebar-nav li ul li a")
 
-    for link in category_links:
+    for link in links:
+        name = link.text.strip()
+        url = resolve_url(BASE_URL, link["href"])
 
-        category_name = link.text.strip()
+        subcategories.append((name, url))
 
-        category_url = resolve_url(BASE_URL, link["href"])
-
-        categories.append((category_name, category_url))
-
-    return categories
+    return subcategories
 
 
-def crawl_category(category_name, category_url):
+def crawl_subcategory(subcategory_name, subcategory_url):
+    """
+    Crawl all pages of a single subcategory
+    """
 
-    print(f"Crawling category: {category_name}")
+    print(f"Crawling subcategory: {subcategory_name}")
 
     products = []
-
     page_number = 1
-
-    next_page = category_url
+    next_page = subcategory_url
 
     while next_page:
 
@@ -48,8 +47,8 @@ def crawl_category(category_name, category_url):
 
         page_products = parse_listing_page(
             html,
-            category_name,
-            category_name,
+            subcategory_name,
+            subcategory_name,
             page_number
         )
 
@@ -58,7 +57,6 @@ def crawl_category(category_name, category_url):
             detail_html = safe_request(product["product_url"])
 
             if detail_html:
-
                 detail_data = parse_product_detail(detail_html)
 
                 product["description"] = detail_data["description"]
@@ -68,6 +66,7 @@ def crawl_category(category_name, category_url):
 
         soup = BeautifulSoup(html, "html.parser")
 
+        # Follow pagination
         next_button = soup.select_one(".pagination .next a")
 
         if next_button:
@@ -80,15 +79,18 @@ def crawl_category(category_name, category_url):
 
 
 def crawl_site():
+    """
+    Crawl entire website
+    """
 
     all_products = []
 
-    categories = discover_categories()
+    subcategories = discover_subcategories()
 
-    for category_name, category_url in categories:
+    for subcategory_name, subcategory_url in subcategories:
 
-        category_products = crawl_category(category_name, category_url)
+        sub_products = crawl_subcategory(subcategory_name, subcategory_url)
 
-        all_products.extend(category_products)
+        all_products.extend(sub_products)
 
     return all_products
